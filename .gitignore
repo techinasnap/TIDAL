@@ -1,0 +1,27 @@
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Editor files
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Logs & temp
+*.log
+*.tmp
+*.cache
+
+# Generated output
+dist/
+build/
+reports/
+output/
+
+# Python (if used later)
+__pycache__/
+*.pyc
+
+# Node (if used later)
+node_modules/
