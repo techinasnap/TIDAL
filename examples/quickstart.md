@@ -126,3 +126,30 @@ TOKEN_COMPLETE:
   completion_state: "success"
 ```
 Token state becomes: ```completed```.
+
+## 📚 Next Steps
+To continue building out TIDAL:
+
+- Implement a real Execution Engine
+- Add multiple nodes and test deterministic routing
+- Simulate capacity exhaustion and forwarding
+- Add result verification and hashing
+- Expand token metadata for more complex workloads
+
+See related documents:
+
+Token Model (docs/token-model.md)
+
+Allocation Logic (docs/allocation.md)
+
+Routing Logic (docs/routing.md)
+
+Protocol Specification (spec/protocol.md)
+
+## 📚 Related Documents
+
+- **[Overview](../docs/overview.md)**  
+- **[Token Model](../docs/token-model.md)**  
+- **[Allocation Logic](../docs/allocation.md)**  
+- **[Routing Logic](../docs/routing.md)**  
+- **[Protocol Specification](../spec/protocol.md)**  
