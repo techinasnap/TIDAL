@@ -136,16 +136,6 @@ To continue building out TIDAL:
 - Add result verification and hashing
 - Expand token metadata for more complex workloads
 
-See related documents:
-
-Token Model (docs/token-model.md)
-
-Allocation Logic (docs/allocation.md)
-
-Routing Logic (docs/routing.md)
-
-Protocol Specification (spec/protocol.md)
-
 ## 📚 Related Documents
 
 - **[Overview](../docs/overview.md)**  
