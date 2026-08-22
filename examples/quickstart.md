@@ -19,7 +19,7 @@ A TIDAL node needs five basic components:
 
 For quickstart purposes, create a simple node object:
 
-```text
+```bash
 node:
   id: "node-1"
   capacity: 100
@@ -31,7 +31,7 @@ This node can execute text workloads and has a compute capacity of 100 units.
 A workload is any inference request.
 For example:
 
-```text
+```bash
 workload:
   type: "text"
   input: "Hello, world!"
@@ -43,7 +43,7 @@ Tokens encode routing and allocation metadata.
 
 Example token:
 
-```text
+```bash
 token:
   token_id: "tidal-001"
   workload_class: "text"
@@ -70,7 +70,7 @@ Routing decision: **accept locally**.
 
 Emit a ```TOKEN_ROUTE``` message:
 
-```text
+```bash
 TOKEN_ROUTE:
   token_id: "tidal-001"
   from_node: "entry"
@@ -90,7 +90,7 @@ Allocation decision: **accept**.
 
 Emit a ```TOKEN_ALLOCATE``` message:
 
-```text
+```bash
 TOKEN_ALLOCATE:
   token_id: "tidal-001"
   node_id: "node-1"
@@ -103,7 +103,7 @@ Node performs inference work using its execution engine.
 
 Emit a ```TOKEN_EXECUTE``` message:
 
-```text
+```bash
 TOKEN_EXECUTE:
   token_id: "tidal-001"
   node_id: "node-1"
@@ -119,7 +119,7 @@ Execution finishes successfully.
 
 Emit a ```TOKEN_COMPLETE``` message:
 
-```text
+```bash
 TOKEN_COMPLETE:
   token_id: "tidal-001"
   result_hash: "abc123"
