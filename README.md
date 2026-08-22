@@ -44,3 +44,16 @@ This enables:
 ---
 
 ## 📦 Repository Structure (initial)
+```bash
+tidal/
+├── src/
+│   ├── engine/        # Token inference engine
+│   ├── alloc/         # Allocation logic
+│   └── core/          # Deterministic state flow
+├── docs/
+│   └── spec/          # Protocol specifications
+└── README.md
+```
+
+## 📄 License
+MIT License
