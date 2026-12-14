@@ -1,291 +1,329 @@
-# TIDAL Protocol Specification  
-Token‑Inference Decentralized Allocation Layer
+# TIDAL Protocol Specification
 
-This document defines the formal specification for the TIDAL protocol, including message formats, node responsibilities, state transitions, routing behavior, and deterministic allocation rules. It serves as the authoritative reference for implementers of TIDAL nodes, engines, and tooling.
+**Version 0.2 (draft, not implemented)**
 
----
-
-## 📘 1. Introduction
-
-TIDAL is a decentralized protocol for pooling, routing, and allocating inference compute across independent nodes using **token‑driven signals**.  
-The protocol defines:
-
-- how workloads enter the network  
-- how inference tokens encode routing and allocation metadata  
-- how nodes evaluate and process workloads  
-- how deterministic allocation ensures fairness and reproducibility  
-- how results flow back through the network  
-
-This specification describes the rules required for interoperable implementations.
+> **Status:** This is an early design draft. No software implements it yet.
+> Values marked `TODO` or `placeholder` are undecided and are good places
+> to contribute. This version supersedes v0.1 and the token-routing model
+> in `docs/token-model.md`.
 
 ---
 
-## 🧩 2. Core Entities
+## 1. Introduction
 
-### **2.1 Inference Token**
-A structured metadata object representing a unit of work.  
-Defined in detail in `docs/token-model.md`.
+TIDAL is a protocol for pooling AI inference compute across independent
+nodes. Participants who share idle GPU capacity earn credit, and spend
+that credit to run their own jobs on other people's GPUs.
 
-### **2.2 Node**
-An independent participant that contributes inference compute and processes workloads.
+Think BitTorrent ratios, but for inference: credit is a record of what
+you gave and took. It is not a currency and is not meant to be traded.
 
-Nodes must implement:
-- token evaluation  
-- routing logic  
-- allocation logic  
-- execution engine  
-- state transition handling  
+### 1.1 Design philosophy
 
-### **2.3 Workload**
-The actual inference request associated with a token.  
-May be text, vision, audio, multimodal, or custom.
-
-### **2.4 Allocation Engine**
-Deterministic logic that decides how compute is distributed based on token metadata.
-
-### **2.5 Routing Layer**
-Rules governing how tokens move between nodes.
+- **No whales.** No single participant should be able to dominate
+  routing, credit, or capacity. Small nodes get a fair share.
+- **Weighted, not deterministic.** Routing is weighted random selection
+  based on capacity, uptime, and audit history.
+- **Fair queuing.** Heavy requesters cannot starve light ones.
+- **Unpredictable audits.** Challenge jobs look like real jobs, so a node
+  cannot cheat selectively.
+- **Commodity hardware first.** Consumer GPUs and common open-weight
+  models stay relevant.
+- **No content logging.** The protocol never records prompts or outputs.
 
 ---
 
-## 🔗 3. Message Types
+## 2. Terminology
 
-TIDAL uses structured messages for communication between nodes.  
-All messages must be deterministic, serializable, and cryptographically verifiable.
+| Term | Meaning |
+|------|---------|
+| **Requester** | A participant submitting an inference job. |
+| **Node** | A participant running models and serving jobs. |
+| **Coordinator** | v1 only: a single server that tracks nodes, routes jobs, and keeps the ledger. |
+| **Relay** | v2: forwards encrypted jobs without seeing content. |
+| **Job** | One inference request. |
+| **Credit** | Ledger units, measured in generated output tokens, weighted by model class. |
+| **Model ID** | An identifier for a specific model and quantization. |
+| **Audit job** | A challenge job indistinguishable from a real one, used to verify nodes. |
 
-### **3.1 `TOKEN_CREATE`**
-Issued when a workload enters the network.
-
-Fields:
-- `token_id`
-- `workload_class`
-- `compute_weight`
-- `priority`
-- `routing_hints`
-- `allocation_policy`
-
-### **3.2 `TOKEN_ROUTE`**
-Sent when a node forwards a token to another node.
-
-Fields:
-- `token_id`
-- `from_node`
-- `to_node`
-- `routing_reason`
-- `state_before`
-- `state_after`
-
-### **3.3 `TOKEN_ALLOCATE`**
-Indicates that a node has accepted a token and allocated compute.
-
-Fields:
-- `token_id`
-- `node_id`
-- `allocated_compute`
-- `allocation_policy`
-- `timestamp`
-
-### **3.4 `TOKEN_EXECUTE`**
-Represents execution of the workload.
-
-Fields:
-- `token_id`
-- `node_id`
-- `execution_metadata`
-- `result_hash`
-
-### **3.5 `TOKEN_COMPLETE`**
-Final message indicating successful completion.
-
-Fields:
-- `token_id`
-- `result_hash`
-- `completion_state`
-
-### **3.6 `TOKEN_FAIL`**
-Indicates failure at any stage.
-
-Fields:
-- `token_id`
-- `node_id`
-- `failure_reason`
-- `state_at_failure`
+A single participant can be both a requester and a node.
 
 ---
 
-## 🔄 4. Token State Model
+## 3. Topology
 
-Inference Tokens move through a deterministic lifecycle. Each transition is reproducible, verifiable, and governed by strict protocol rules.
+### 3.1 v1 (prototype)
 
-### **4.1 State Diagram**
+```
+Requester  <-->  Coordinator  <-->  Node
+```
 
-The token lifecycle can be represented as:
+The coordinator registers nodes, assigns jobs, and records the ledger.
+It may be written in any language. Nodes may wrap llama.cpp, Ollama, or
+similar engines.
 
-created → routed → allocated → executing → completed  
-                      ↘  
-                       failed
+### 3.2 v2 and later (goals)
 
-### **4.2 Allowed States**
-
-- **created** — Token is initialized with metadata and workload information.  
-- **routed** — Token has been forwarded to a node based on routing logic.  
-- **allocated** — A node has accepted the token and reserved compute resources.  
-- **executing** — The workload is actively being processed.  
-- **completed** — Execution finished successfully; results are finalized.  
-- **failed** — Execution or routing terminated due to an error or constraint.
-
-### **4.3 State Transition Rules**
-
-Transitions must follow deterministic rules:
-
-- `created → routed`  
-  Token enters the network and is evaluated for initial routing.
-
-- `routed → allocated`  
-  A node accepts the token and commits compute resources.
-
-- `allocated → executing`  
-  Workload execution begins.
-
-- `executing → completed`  
-  Execution finishes successfully; results are hashed and returned.
-
-- `executing → failed`  
-  Execution fails due to incompatibility, resource exhaustion, or protocol violation.
-
-### **4.4 Determinism Requirements**
-
-- Given identical token metadata and network conditions, transitions must produce identical outcomes.  
-- Nodes may not modify core metadata fields.  
-- Invalid transitions must be rejected.  
-- Completed or failed tokens must not re‑enter the lifecycle.
-
+- Relays between requesters and nodes, so no party sees both who is
+  asking and what is asked.
+- Anonymous credit, so balances are not linked to individual jobs.
+- A decentralized coordinator and ledger.
 
 ---
 
-## ⚙️ 5. Node Responsibilities
+## 4. Node lifecycle
 
-Nodes must implement the following behaviors:
+### 4.1 `REGISTER`
 
-### **5.1 Token Validation**
-Nodes must verify:
-- token integrity  
-- metadata authenticity  
-- allowed state transitions  
+A node announces itself and the models it serves.
 
-### **5.2 Routing Decision**
-Nodes evaluate:
-- workload class  
-- compute weight  
-- priority  
-- routing hints  
-- local capacity  
+```json
+{
+  "type": "REGISTER",
+  "node_id": "ed25519:ab12...",
+  "public_key": "ed25519:ab12...",
+  "models": [
+    { "model_id": "llama-3-8b-q4", "max_context": 8192 }
+  ],
+  "capacity": { "gpu_class": "consumer-24gb", "concurrent_jobs": 2 },
+  "signature": "..."
+}
+```
 
-Routing decisions must be deterministic.
+### 4.2 `HEARTBEAT`
 
-### **5.3 Allocation Decision**
-Nodes determine:
-- whether they can accept the workload  
-- how much compute to allocate  
-- whether to forward or reject  
+Sent periodically (interval `TODO`, placeholder 30s). A node missing
+several heartbeats is marked offline.
 
-Allocation must follow the token’s `allocation_policy`.
+```json
+{
+  "type": "HEARTBEAT",
+  "node_id": "ed25519:ab12...",
+  "free_slots": 1,
+  "timestamp": "2026-12-14T18:00:00Z",
+  "signature": "..."
+}
+```
 
-### **5.4 Execution**
-Nodes must execute workloads according to:
-- model compatibility  
-- compute availability  
-- deterministic execution rules  
+### 4.3 `DEREGISTER`
 
-### **5.5 Result Handling**
-Nodes must:
-- produce a result hash  
-- return results via deterministic routing  
-- finalize token state  
+A node leaves cleanly. Jobs in progress should finish or be reassigned.
 
 ---
 
-## 🧮 6. Deterministic Allocation Rules
+## 5. Job lifecycle
 
-Allocation is governed by the token’s `compute_weight` and `allocation_policy`.
+### 5.1 States
 
-### **6.1 Allocation Inputs**
-- token metadata  
-- node capacity  
-- network state  
-- routing hints  
+```
+submitted -> assigned -> running -> completed
+                |           |
+                +-----------+--> failed
+submitted / assigned / running --> cancelled
+submitted / assigned / running --> expired
+```
 
-### **6.2 Allocation Outputs**
-- `allocated_compute`  
-- acceptance or forwarding decision  
-- updated token state  
+Completed, failed, cancelled, and expired are final. A final job must
+never be re-run or re-assigned.
 
-### **6.3 Determinism Requirement**
-Given identical inputs, allocation must produce identical outputs across all nodes.
+### 5.2 `JOB_SUBMIT`
+
+The requester sends job **metadata only**. No prompt is included.
+
+```json
+{
+  "type": "JOB_SUBMIT",
+  "job_id": "uuid",
+  "requester_id": "ed25519:cd34...",
+  "model_id": "llama-3-8b-q4",
+  "max_output_tokens": 512,
+  "expires_at": "2026-12-14T18:05:00Z",
+  "nonce": "random",
+  "signature": "..."
+}
+```
+
+The coordinator reserves credit up to `max_output_tokens`.
+
+### 5.3 `JOB_ASSIGN`
+
+The coordinator selects a node (see section 6) and tells both parties.
+
+```json
+{
+  "type": "JOB_ASSIGN",
+  "job_id": "uuid",
+  "node_id": "ed25519:ab12...",
+  "node_public_key": "ed25519:ab12..."
+}
+```
+
+The node replies `JOB_ACCEPT` or `JOB_REJECT`. A rejection returns the
+job to routing, up to a retry limit (`TODO`).
+
+### 5.4 `JOB_PAYLOAD`
+
+The requester encrypts the prompt to the node's public key and sends it
+through the coordinator, which forwards only ciphertext.
+
+```json
+{
+  "type": "JOB_PAYLOAD",
+  "job_id": "uuid",
+  "ciphertext": "..."
+}
+```
+
+### 5.5 `JOB_RESULT`
+
+The node returns the output, encrypted to the requester's public key,
+with a count of generated tokens.
+
+```json
+{
+  "type": "JOB_RESULT",
+  "job_id": "uuid",
+  "node_id": "ed25519:ab12...",
+  "output_tokens": 311,
+  "ciphertext": "...",
+  "signature": "..."
+}
+```
+
+Streaming responses are an open question (section 10).
+
+### 5.6 `JOB_FAIL` and `JOB_CANCEL`
+
+`JOB_FAIL` carries a `reason` (for example `model_unavailable`,
+`out_of_memory`, `timeout`). `JOB_CANCEL` is sent by the requester.
+Reserved credit is released in both cases.
 
 ---
 
-## 🛰️ 7. Routing Rules
+## 6. Routing
 
-Routing is token‑driven and deterministic.
+Routing is **weighted random selection** among eligible nodes.
 
-### **7.1 Routing Inputs**
-- priority  
-- workload class  
-- routing hints  
-- node capabilities  
-- network topology  
+### 6.1 Eligibility
 
-### **7.2 Routing Outputs**
-- next node  
-- routing reason  
-- updated state  
+A node is eligible if it is online, serves the requested `model_id`, and
+has a free slot.
 
-### **7.3 Routing Constraints**
-- nodes may not modify token metadata  
-- routing must follow allowed transitions  
-- routing must be reproducible  
+### 6.2 Weighting (placeholder)
 
----
+```
+weight = capacity_factor * uptime_factor * audit_factor
+```
 
-## 🔐 8. Verification & Integrity
+- Weights are **capped** so no single node can win a disproportionate
+  share of jobs.
+- The exact formula and caps are `TODO`.
 
-Nodes must support:
+### 6.3 Fair queuing for requesters
 
-### **8.1 Token Integrity Checks**
-- metadata hashing  
-- signature verification  
-- state validation  
-
-### **8.2 Result Verification**
-- result hashing  
-- optional zero‑knowledge proofs (future extension)
-
-### **8.3 Replay Protection**
-Tokens must not be re‑executed or re‑allocated once finalized.
+The coordinator should apply weighted fair queuing so heavy requesters
+cannot starve light ones. A requester's queue share is based on recent
+usage, not on credit balance alone. Details are `TODO`.
 
 ---
 
-## 🚀 9. Future Extensions
+## 7. Credit accounting
 
-Planned additions to the protocol include:
+### 7.1 Unit
 
-- multi‑token batch workloads  
-- hierarchical routing  
-- cryptographic incentive mechanisms  
-- zero‑knowledge verification  
-- distributed model hosting  
-- adaptive compute weighting  
+One credit equals one generated output token on a reference model class.
+Other model classes use a weight multiplier (`TODO`).
 
-These will be added in future versions of the specification.
+### 7.2 Ledger entry
+
+```json
+{
+  "entry_id": "uuid",
+  "job_id": "uuid",
+  "node_id": "ed25519:ab12...",
+  "requester_id": "ed25519:cd34...",
+  "output_tokens": 311,
+  "credit_delta": 311,
+  "timestamp": "2026-12-14T18:00:42Z"
+}
+```
+
+### 7.3 Rules
+
+- Credit is **earned** by the node and **spent** by the requester on
+  completion of a job.
+- Credit is reserved at submit time and settled to the actual token count.
+- Balances cannot go below zero.
+- Credit is non-transferable and not redeemable for money.
+- **Starter balance:** new participants receive a small grant (`TODO`).
+- **Earning cap:** a limit per node per period, so one farm cannot run
+  away with the network (`TODO`).
+- **Decay:** unused credit shrinks slowly, so hoarding does not pay
+  (`TODO`).
 
 ---
 
-## 📚 Related Documents
+## 8. Verification
 
-- **[Overview](../docs/overview.md)**  
-- **[Token Model](../docs/token-model.md)**  
-- **[Allocation Logic](../docs/allocation.md)**  
-- **[Routing Logic](../docs/routing.md)**  
-- **[Architecture](../design/architecture.md)**  
+A node's signature proves who sent a result, not that the right model
+produced it. Verification is an open problem, but v0.2 proposes:
 
+- **Audit jobs.** The coordinator occasionally submits challenge jobs
+  that are indistinguishable from real ones. The outcome updates the
+  node's `audit_factor`.
+- **Redundancy sampling.** A small fraction of real jobs run on two
+  nodes and are compared.
+- **Tolerance.** GPU output is not bit-identical across runs, so
+  comparison must use similarity checks, not hashes (`TODO`).
+
+Repeated audit failures reduce routing weight and may remove a node.
+
+---
+
+## 9. Privacy and logging
+
+### 9.1 What the protocol records
+
+- Node and requester IDs
+- Which node served which job (in v1, the coordinator can see this)
+- Model ID, token counts, and timestamps
+- Heartbeats and audit outcomes
+
+### 9.2 What the protocol never records
+
+- Prompts
+- Outputs
+- Any content derived from them
+
+### 9.3 Known limits
+
+- **Nodes see plaintext prompts.** The model must read them.
+- **In v1, the coordinator can link a requester to a node.** Relays
+  (v2) are intended to close this gap.
+- Nothing prevents a node operator from logging locally. The protocol
+  cannot enforce this on hardware it does not control.
+
+---
+
+## 10. Open questions
+
+- Streaming responses and partial-result billing
+- Unit of credit across different GPUs and model sizes
+- Anonymous credit (Privacy Pass-style tokens vs. e-cash)
+- Sybil resistance without a hard identity requirement
+- Fair-queuing and weighting formulas
+- Decentralizing the coordinator and ledger
+- Hardware confidential computing for node privacy
+- Handling abusive or illegal jobs without reading content
+
+---
+
+## 11. Changes from v0.1
+
+- "Inference token" renamed to **job**. "Credit" now means the ledger unit.
+- Deterministic routing replaced with **weighted random** selection.
+- `priority`, `compute_weight`, and `allocation_policy` removed.
+- Added node registration, heartbeat, credit accounting, verification,
+  and a privacy section.
+- `result_hash` replaced by signed, encrypted results with token counts.
+- Added `model_id`, nonces, expiry, and signatures to messages.
