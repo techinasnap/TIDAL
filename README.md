@@ -1,59 +1,38 @@
-# TIDAL — Token‑Inference Decentralized Allocation Layer
+# TIDAL: Token‑Inference Decentralized Allocation Layer
 
-A decentralized inference compute pooling protocol powered by **token‑driven routing**, **deterministic allocation**, and **distributed resource sharing** across independent nodes.
+**BitTorrent for AI inference.**
+
+Got a GPU that's idle? Serve inference for others and earn credit. Need
+more compute than you have? Spend that credit on someone else's GPU.
+Inference traded for inference, with no middleman.
+
+> 🙋 **This is an idea looking for builders.** I'm a sysadmin and an
+> old-school PHP developer, not a distributed-systems engineer. Fork it,
+> build it, rename it. **Pull requests, issues, and discussion are very
+> welcome.**
 
 ---
 
 ## 🌊 Overview
-TIDAL is a protocol for **distributed inference compute**, where nodes contribute processing power and tokens act as **dynamic signals** that guide how workloads flow through the network.
 
-Instead of static configuration or centralized schedulers, TIDAL uses **token‑weighted inference** to determine:
+TIDAL is a concept for a decentralized protocol that pools inference
+compute across independent nodes. Think crypto mining's "contribute
+hardware, earn tokens," but the work is useful (running models for
+other people) and the tokens are credit, not a currency.
 
-- how compute is pooled  
-- how workloads are routed  
-- how resources are allocated  
-- how nodes participate and earn  
+## ⚙️ How it works
 
-This makes the network adaptive, self‑balancing, and cryptographically accountable.
+- **Share:** run a node and contribute idle GPU capacity.
+- **Earn:** every token you generate for the network earns credit.
+- **Spend:** use credit to run your own jobs on other nodes.
+- **Route:** jobs go to any available node with the right model loaded.
 
----
+Credit is meant to work like a torrent ratio: a record of what you gave
+and took. It isn't intended to be cashed out or traded.
 
-## ⚙️ Core Concepts
-- **Inference Tokens** — dynamic carriers of state that encode routing, priority, and allocation signals.  
-- **Compute Pooling** — nodes contribute inference capacity into a shared decentralized pool.  
-- **Token‑Driven Routing** — workloads flow through nodes based on token‑weighted inference logic.  
-- **Deterministic Allocation** — predictable, reproducible resource distribution across the network.  
-- **Distributed Enforcement** — no central coordinator; rules are enforced cryptographically.
+## 🧭 Architecture (concept)
 
----
+Three roles, so no single party sees both who is asking and what is
+being asked:
 
-## 🧠 Why TIDAL Exists
-Modern AI inference is centralized, expensive, and bottlenecked by single‑provider infrastructure.
-
-TIDAL proposes a different model:
-
-> **Inference compute as a decentralized, token‑weighted resource marketplace.**
-
-This enables:
-- Shared inference compute across many nodes  
-- Token‑based incentives and routing  
-- Adaptive workload balancing  
-- Permissionless participation  
-- Deterministic, transparent allocation  
-
----
-
-## 📦 Repository Structure (initial)
-```bash
-tidal/
-├── src/
-│   ├── engine/        # Token inference engine
-│   ├── alloc/         # Allocation logic
-│   └── core/          # Deterministic state flow
-├── docs/
-│   └── spec/          # Protocol specifications
-└── README.md
-```
-
-## 📄 License
-MIT License
+- **Re
