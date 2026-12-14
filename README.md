@@ -35,4 +35,56 @@ and took. It isn't intended to be cashed out or traded.
 Three roles, so no single party sees both who is asking and what is
 being asked:
 
-- **Re
+- **Requester:** submits an inference job, paying with credit.
+- **Relay** (v2): forwards encrypted jobs without seeing the content,
+  inspired by Tor relays.
+- **Compute node:** runs the model and returns the result. Sees the
+  prompt, not who sent it.
+
+**v1 prototype:** requesters talk to compute nodes through a single
+coordinator (HTTP plus a database). Relays, anonymous credit, and
+decentralization come later. Any language works. The coordinator could
+be PHP, Go, or Python, and node agents can wrap llama.cpp or Ollama.
+
+## 🔒 Principles
+
+- **No content logging.** The protocol never records prompts or outputs.
+  It tracks only what the network needs to function: which nodes are
+  online and how many tokens each has served.
+- **Reciprocity, not speculation.** No market price, no token to pump.
+- **Permissionless.** Anyone with a GPU and a model can join.
+- **No central coordinator** (long-term goal).
+
+## ❓ Open problems
+
+These are the hard parts, and good places to contribute:
+
+- **Verification:** proving a node ran the right model honestly
+  (spot-checks, redundancy).
+- **Unit of credit:** a fair way to weigh different GPUs and model sizes.
+- **Anonymous credit:** tracking credit without linking users to jobs.
+- **Sybil and fake-work resistance.**
+- **Node privacy limits:** compute nodes see plaintext prompts. Hardware
+  confidential computing may help later.
+- **Decentralizing the coordinator and ledger.**
+
+Related projects worth studying: Bittensor, Petals, Akash, Gensyn.
+
+## 🤝 Contributing
+
+Open to PRs! Spec edits, diagrams, critiques, and prototypes are all
+welcome. See `CONTRIBUTING.md`, and use Issues or Discussions for ideas.
+
+## ⚠️ Status and disclaimer
+
+TIDAL is an **idea and early design exploration**, not a running
+network or a product. No software here operates as a service, and
+nothing in this repository is legal, financial, or security advice.
+Provided as-is under the MIT License, without warranty.
+
+Anyone who builds or runs a node based on these ideas is responsible
+for their own compliance with the laws where they operate.
+
+## 📄 License
+
+MIT License
