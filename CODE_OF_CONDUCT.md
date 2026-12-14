@@ -1,60 +1,48 @@
 # Code of Conduct
 
-To maintain a welcoming and productive environment, all contributors to **TIDAL** are expected to follow this Code of Conduct.
+**TL;DR:** Be respectful. Critique ideas, not people. Don't be a jerk.
 
----
+## Our pledge
 
-## 🌱 Our Pledge
+TIDAL is open to everyone, whatever your age, background, identity,
+experience level, or how you look. We want contributing here to be
+welcoming and free of harassment.
 
-We pledge to make participation in this project a harassment‑free experience for everyone, regardless of:
-- age  
-- body size  
-- disability  
-- ethnicity  
-- gender identity or expression  
-- level of experience  
-- nationality  
-- personal appearance  
-- race  
-- religion  
-- sexual identity or orientation  
+## What we expect
 
----
+**Do:**
+- Be welcoming and kind, especially to newcomers
+- Disagree respectfully and give feedback that helps
+- Focus on what's best for the project
 
-## 🤝 Our Standards
+**Don't:**
+- Harass, discriminate against, or insult people
+- Troll or pick fights
+- Share other people's private information
 
-### Positive behaviors:
-- Using welcoming and inclusive language  
-- Being respectful of differing viewpoints  
-- Giving and receiving constructive feedback  
-- Focusing on what’s best for the project  
-- Showing empathy toward other contributors  
+## Scope
 
-### Unacceptable behaviors:
-- Harassment or discrimination  
-- Trolling, insults, or personal attacks  
-- Publishing private information  
-- Disruptive or hostile behavior  
+This applies everywhere the project lives: issues, pull requests,
+discussions, and anywhere you're representing TIDAL.
 
----
+## Enforcement
 
-## 🛠 Enforcement
+Maintainers may hide or remove comments and contributions, lock
+discussions, or block people who break these rules. We'll keep it fair
+and keep it quiet.
 
-Project maintainers are responsible for clarifying standards and may take appropriate action, including:
-- warnings  
-- temporary or permanent bans  
-- removal of contributions  
+## Reporting
 
----
+If you're being harassed or see harassment, please report it to GitHub
+using the "Report content" option on the comment or issue, or through
+[GitHub Support](https://support.github.com/). Please don't post
+details in public issues.
 
-## 📬 Reporting Issues
+If it's about something maintainers can fix on this repo, such as a
+comment that needs removing, you can also ask in an issue without
+naming details, and we'll take a look.
 
-If you experience or witness unacceptable behavior, please open a confidential issue or contact a maintainer directly.
+## Attribution
 
-All reports will be reviewed and handled respectfully.
-
----
-
-## 🧭 Attribution
-
-This Code of Conduct is adapted from common open‑source standards such as the Contributor Covenant.
+Adapted from the
+[Contributor Covenant, version 2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/).
